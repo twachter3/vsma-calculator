@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSMA Screening Area Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:#0d1017; --surf:#141820; --surf2:#1a2030; --surf3:#202838;
+  --brd:#252e3e; --brd2:#303d52; --brd3:#3d4f68;
+  --gold:#e8a020; --gold2:#c8860a; --gold-dim:rgba(232,160,32,.12);
+  --text:#dde3ef; --text2:#8a97ae; --text3:#4e5f78;
+  --grn:#36c27a; --grn-dim:rgba(54,194,122,.1);
+  --red:#e05555; --blue:#4d9ef5;
+  --r:7px;
+}
+
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;line-height:1.55;min-height:100vh;}
+
+/* ── HEADER ── */
+header{background:var(--surf);border-bottom:1px solid var(--brd);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:200;}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text);}
+.logo-mark{width:30px;height:30px;background:var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#000;font-weight:900;}
+.hdr-badge{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.04em;}
+
+/* ── LAYOUT ── */
+.app{max-width:860px;margin:0 auto;padding:28px 20px 80px;}
+
+/* ── DISCLAIMER ── */
+.disclaimer{background:var(--gold-dim);border:1px solid rgba(232,160,32,.22);border-radius:var(--r);padding:11px 15px;font-size:12px;color:var(--text2);margin-bottom:22px;display:flex;gap:9px;align-items:flex-start;}
+.disclaimer strong{color:var(--gold);}
+
+/* ── STEPS NAV ── */
+.steps{display:flex;background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;margin-bottom:24px;}
+.step{flex:1;padding:11px 6px;border:none;background:none;cursor:pointer;color:var(--text3);font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;transition:all .15s;border-right:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;gap:4px;}
+.step:last-child{border-right:none;}
+.step-n{width:20px;height:20px;border-radius:50%;background:var(--surf2);border:1px solid var(--brd2);font-family:'DM Mono',monospace;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.step.active{background:var(--surf2);color:var(--gold);}
+.step.active .step-n{background:var(--gold);color:#000;border-color:var(--gold);}
+.step.done{color:var(--grn);}
+.step.done .step-n{background:var(--grn-dim);border-color:var(--grn);color:var(--grn);}
+
+/* ── CARD ── */
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:22px;margin-bottom:16px;}
+.card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--brd);}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.card-tag{font-family:'DM Mono',monospace;font-size:9px;background:var(--surf2);border:1px solid var(--brd2);padding:2px 7px;border-radius:3px;color:var(--text3);}
+
+/* ── PANELS ── */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.tab{padding:7px 14px;border:1px solid var(--brd);background:none;cursor:pointer;border-radius:var(--r);color:var(--text2);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;transition:all .15s;}
+.tab.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.tabp{display:none;}
+.tabp.on{display:block;}
+
+/* ── FORMS ── */
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:5px;}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);color:var(--text);padding:9px 11px;font-family:'Barlow',sans-serif;font-size:14px;transition:border-color .15s;outline:none;-moz-appearance:textfield;}
+input[type=number]::-webkit-inner-spin-button{opacity:.4;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+textarea{min-height:110px;resize:vertical;font-family:'DM Mono',monospace;font-size:12px;line-height:1.6;}
+select option{background:var(--surf2);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.fg{margin-bottom:14px;}
+.fh{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;}
+
+/* ── SIEVE TABLE ── */
+.stbl-wrap{overflow-x:auto;}
+.stbl{width:100%;border-collapse:collapse;}
+.stbl th{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);padding:7px 9px;text-align:left;border-bottom:1px solid var(--brd);}
+.stbl td{padding:4px 4px;border-bottom:1px solid var(--brd);}
+.stbl tr:hover td{background:rgba(255,255,255,.015);}
+.stbl td.mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);padding:4px 9px;}
+.stbl td input{padding:5px 8px;font-size:13px;}
+.stbl td input[type=text]{width:108px;}
+.stbl td input[type=number]{width:90px;}
+.add-row{background:none;border:1px dashed var(--brd2);color:var(--text3);cursor:pointer;border-radius:5px;font-size:12px;padding:5px 12px;transition:all .15s;font-family:'Barlow',sans-serif;}
+.add-row:hover{border-color:var(--gold);color:var(--gold);}
+.rm{background:none;border:none;color:var(--text3);font-size:16px;line-height:1;padding:2px 6px;cursor:pointer;transition:color .15s;}
+.rm:hover{color:var(--red);}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 20px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;letter-spacing:.02em;transition:all .15s;display:inline-flex;align-items:center;gap:7px;}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-ghost{background:var(--surf2);color:var(--text2);border:1px solid var(--brd);}
+.btn-ghost:hover{border-color:var(--brd2);color:var(--text);}
+.btn-sm{padding:7px 13px;font-size:13px;}
+.brow{display:flex;gap:9px;margin-top:18px;align-items:center;flex-wrap:wrap;}
+
+/* ── TOGGLE BUTTONS ── */
+.tg{display:flex;flex-wrap:wrap;}
+.tgo{padding:8px 16px;border:1px solid var(--brd);background:none;cursor:pointer;color:var(--text2);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;transition:all .15s;border-right:none;white-space:nowrap;}
+.tgo:first-child{border-radius:var(--r) 0 0 var(--r);}
+.tgo:last-child{border-radius:0 var(--r) var(--r) 0;border-right:1px solid var(--brd);}
+.tgo.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);position:relative;z-index:1;}
+.tgo.on+.tgo{border-left-color:var(--gold);}
+
+/* ── DECK PILLS (add/remove) ── */
+.deck-pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
+.deck-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--brd2);background:var(--surf2);color:var(--text2);font-size:12px;font-weight:600;font-family:'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:7px;transition:all .15s;}
+.deck-pill.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+.deck-pill .pill-rm{background:none;border:none;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0;opacity:.6;}
+.deck-pill .pill-rm:hover{opacity:1;}
+.add-deck-btn{padding:6px 12px;border-radius:20px;border:1px dashed var(--brd2);background:none;color:var(--text3);font-size:12px;font-weight:600;font-family:'Barlow',sans-serif;cursor:pointer;transition:all .15s;letter-spacing:.04em;}
+.add-deck-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ── DECK TABS ── */
+.dtabs{display:flex;border-bottom:1px solid var(--brd);margin-bottom:20px;}
+.dtab{padding:8px 18px;border:none;background:none;cursor:pointer;color:var(--text3);font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.dtab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.dpanel{display:none;}
+.dpanel.on{display:block;}
+
+/* ── FACTOR ROWS ── */
+.fsec-title{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin:20px 0 0;padding-bottom:8px;border-bottom:1px solid var(--brd);}
+.frow{display:grid;grid-template-columns:148px 1fr 72px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--brd);}
+.frow:last-child{border-bottom:none;}
+.fletter{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--gold);line-height:1;}
+.fname{font-size:13px;font-weight:600;color:var(--text);margin-top:1px;}
+.fdesc{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4;}
+.fval{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--text);text-align:right;line-height:1;}
+.fval-note{font-size:10px;color:var(--text3);text-align:right;margin-top:3px;}
+.auto-tag{display:inline-block;font-size:9px;font-family:'DM Mono',monospace;background:var(--grn-dim);color:var(--grn);border:1px solid rgba(54,194,122,.25);padding:2px 6px;border-radius:3px;margin-top:5px;}
+.warn-tag{display:inline-block;font-size:9px;font-family:'DM Mono',monospace;background:var(--gold-dim);color:var(--gold);border:1px solid rgba(232,160,32,.3);padding:2px 6px;border-radius:3px;margin-top:5px;}
+.sub-note{font-size:11px;color:var(--text3);margin-top:6px;line-height:1.4;}
+
+/* slider */
+.sl-wrap{display:flex;align-items:center;gap:11px;}
+.sl-wrap input[type=range]{flex:1;accent-color:var(--gold);height:3px;cursor:pointer;}
+.sl-val{font-family:'DM Mono',monospace;font-size:14px;color:var(--text);min-width:36px;}
+
+/* stat bar */
+.stat-bar{display:flex;gap:0;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;margin-bottom:20px;}
+.stat{flex:1;padding:10px 14px;border-right:1px solid var(--brd);}
+.stat:last-child{border-right:none;}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:3px;font-family:'DM Mono',monospace;}
+.stat-v{font-family:'DM Mono',monospace;font-size:14px;color:var(--text);font-weight:500;}
+
+/* notes */
+.note-green{background:var(--grn-dim);border:1px solid rgba(54,194,122,.2);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--grn);margin-bottom:14px;}
+.warn-box{background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.3);border-radius:var(--r);padding:16px 18px;font-size:14px;color:#e05252;}
+.note-gold{background:var(--gold-dim);border:1px solid rgba(232,160,32,.22);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--gold);margin-bottom:14px;}
+
+/* ── RESULTS ── */
+.res-hero{background:linear-gradient(135deg,rgba(232,160,32,.14),rgba(232,160,32,.04));border:1px solid rgba(232,160,32,.32);border-radius:var(--r);padding:24px 28px;margin-bottom:18px;}
+.res-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.res-hl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:6px;}
+.res-big{font-family:'Barlow Condensed',sans-serif;font-size:54px;font-weight:700;color:var(--text);line-height:1;}
+.res-unit{font-size:18px;color:var(--text2);margin-left:3px;}
+.res-meta{font-size:12px;color:var(--text2);margin-top:6px;}
+.res-formula{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);line-height:1.8;text-align:right;}
+
+/* deck result cards */
+.deck-res{background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;}
+.deck-res-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;transition:background .15s;user-select:none;}
+.deck-res-hdr:hover{background:var(--surf3);}
+.deck-res-left{display:flex;align-items:center;gap:12px;}
+.deck-res-name{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.deck-res-opening{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;}
+.gov{display:inline-block;padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--gold-dim);color:var(--gold);border:1px solid rgba(232,160,32,.3);}
+.deck-res-area{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--gold);}
+.deck-res-chevron{font-size:12px;color:var(--text3);margin-left:10px;transition:transform .2s;}
+.deck-res-hdr.open .deck-res-chevron{transform:rotate(180deg);}
+.deck-res-body{display:none;padding:0 18px 18px;border-top:1px solid var(--brd);}
+.deck-res-hdr.open+.deck-res-body{display:block;}
+
+/* formula line */
+.fml{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:12px 14px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);margin:14px 0;line-height:1.9;}
+.fml .n{color:var(--blue);}
+.fml .ans{color:var(--gold);font-weight:500;}
+
+/* breakdown table */
+.bktbl{width:100%;border-collapse:collapse;}
+.bktbl th{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--text3);padding:6px 8px;border-bottom:1px solid var(--brd);text-align:left;}
+.bktbl td{padding:7px 8px;border-bottom:1px solid var(--brd);font-size:13px;color:var(--text2);}
+.bktbl tr:last-child td{border-bottom:none;}
+.bktbl .rv{font-family:'DM Mono',monospace;text-align:right;color:var(--text);}
+.bktbl .src{font-size:11px;color:var(--text3);}
+
+/* bed depth */
+.bd-section{margin-top:16px;background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:16px 18px;}
+.bd-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:12px;}
+.bd-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.bd-card{background:var(--surf2);border:1px solid var(--brd);border-radius:5px;padding:11px 13px;}
+.bd-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px;font-family:'DM Mono',monospace;}
+.bd-val{font-family:'DM Mono',monospace;font-size:14px;color:var(--text);}
+.bd-note{font-size:11px;color:var(--text3);margin-top:10px;line-height:1.5;}
+
+/* upload */
+.upzone{border:2px dashed var(--brd2);border-radius:var(--r);padding:26px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surf2);margin-bottom:13px;}
+.upzone:hover,.upzone.over{border-color:var(--gold);background:var(--gold-dim);}
+.ai-st{display:none;padding:10px 13px;border-radius:var(--r);margin-top:10px;font-size:13px;align-items:center;gap:9px;}
+.ai-st.load{display:flex;background:rgba(77,158,245,.08);border:1px solid rgba(77,158,245,.2);color:var(--blue);}
+.ai-st.ok{display:flex;background:var(--grn-dim);border:1px solid rgba(54,194,122,.2);color:var(--grn);}
+.ai-st.err{display:flex;background:rgba(224,85,85,.08);border:1px solid rgba(224,85,85,.2);color:var(--red);}
+.spin{width:14px;height:14px;border:2px solid rgba(77,158,245,.3);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.sep{height:1px;background:var(--brd);margin:18px 0;}
+#finput{display:none;}
+
+@media(max-width:660px){
+  .g2,.g3{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;gap:8px;}
+  .fval,.fval-note{text-align:left;}
+  header{padding:0 14px;}
+  .app{padding:14px 12px 60px;}
+  .bd-grid{grid-template-columns:1fr;}
+  .res-big{font-size:40px;}
+  .stat-bar{flex-wrap:wrap;}
+  .stat{border-bottom:1px solid var(--brd);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">▦</div>
+    VSMA Screen Calc
+  </div>
+  <span class="hdr-badge">Vibrating Screen Handbook</span>
+</header>
+
+<div class="app">
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <span>⚠</span>
+    <span>All capacity formulas are intended to be used <strong>as a guide only</strong>. Always consult a VSMA member or screen manufacturer for final sizing recommendations. <em>(VSMA Vibrating Screen Handbook)</em></span>
+  </div>
+
+  <!-- STEP NAV -->
+  <div class="steps">
+    <button class="step active" onclick="goStep(1)"><div class="step-n" id="sn1">1</div>Sieve Analysis</button>
+    <button class="step" onclick="goStep(2)"><div class="step-n" id="sn2">2</div>Material & Feed</button>
+    <button class="step" onclick="goStep(3)"><div class="step-n" id="sn3">3</div>Screen Conditions</button>
+    <button class="step" onclick="goStep(4)"><div class="step-n" id="sn4">4</div>Results</button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 1 — SIEVE ANALYSIS
+  ══════════════════════════════════════ -->
+  <div class="panel active" id="s1">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">Sieve Analysis of Feed</div>
+        <div class="card-tag">Step 1 of 4</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" onclick="switchTab('manual')">✏️ Manual Entry</button>
+        <button class="tab" onclick="switchTab('paste')">📋 Paste Data</button>
+        <button class="tab" onclick="switchTab('ai')">🤖 Upload PDF / Image</button>
+      </div>
+
+      <!-- MANUAL -->
+      <div class="tabp on" id="tp-manual">
+        <div class="note-green">Enter cumulative % passing for each sieve, largest to smallest. STPH column fills automatically once you enter feed rate in Step 2.</div>
+        <div class="stbl-wrap">
+          <table class="stbl">
+            <thead><tr>
+              <th>Sieve Opening</th>
+              <th>Cumulative % Passing</th>
+              <th>STPH Passing (auto)</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="sbody"></tbody>
+          </table>
+        </div>
+        <div class="brow" style="margin-top:10px;">
+          <button class="add-row" onclick="addRow()">+ Add Sieve</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadExample()">Load Example (Crushed Limestone)</button>
+        </div>
+      </div>
+
+      <!-- PASTE -->
+      <div class="tabp" id="tp-paste">
+        <label>Paste sieve data — one row per line: opening size, then cumulative % passing</label>
+        <textarea id="paste-area" placeholder='2"     100
+1-1/4"  91
+1"      85
+3/4"    70
+1/2"    60
+3/8"    45
+1/4"    30
+#10     6'></textarea>
+        <div class="brow">
+          <button class="btn btn-gold btn-sm" onclick="parsePaste()">Load This Data</button>
+          <span id="paste-msg" style="font-size:12px;color:var(--text3);"></span>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="tabp" id="tp-ai">
+        <div class="upzone" id="upzone" onclick="document.getElementById('finput').click()">
+          <div style="font-size:28px;margin-bottom:7px;">📄</div>
+          <div style="color:var(--text2);font-size:14px;font-weight:500;">Click or drag a sieve analysis PDF or image</div>
+          <div style="color:var(--text3);font-size:12px;margin-top:3px;">Supports PDF, PNG, JPG — AI will extract the table automatically</div>
+        </div>
+        <input type="file" id="finput" accept=".pdf,.png,.jpg,.jpeg" onchange="handleUpload(event)">
+        <div class="ai-st" id="ai-st"></div>
+      </div>
+    </div>
+
+    <div class="brow">
+      <button class="btn btn-gold" onclick="goStep(2)">Next: Material & Feed →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 2 — MATERIAL & FEED
+  ══════════════════════════════════════ -->
+  <div class="panel" id="s2">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">Material & Feed Details</div>
+        <div class="card-tag">Step 2 of 4</div>
+      </div>
+
+      <div class="g2">
+        <div class="fg">
+          <label>Job / Customer Name <span style="color:var(--text3);font-weight:400;text-transform:none;">(optional)</span></label>
+          <input type="text" id="jobname" placeholder="e.g. Smith Quarry — Pit #3">
+        </div>
+        <div class="fg">
+          <label>Material</label>
+          <input type="text" id="material" placeholder="e.g. Crushed Limestone">
+        </div>
+        <div class="fg">
+          <label>Total Feed Rate (STPH)</label>
+          <input type="number" id="feedrate" placeholder="e.g. 300" min="1" oninput="refreshStph()">
+          <div class="fh">Short tons per hour entering the top deck</div>
+        </div>
+        <div class="fg">
+          <label>Bulk Density (lbs / ft³)</label>
+          <input type="number" id="density" value="100" min="1" placeholder="100">
+          <div class="fh">100 lbs/ft³ is the VSMA standard baseline</div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- DECK MANAGER -->
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:10px;">Decks & Separation Sizes</div>
+      <div class="fh" style="margin-bottom:14px;">Each deck makes one cut. Add up to 3 decks. The app calculates required area for each deck individually.</div>
+
+      <div class="deck-pills" id="deck-pills"></div>
+      <div id="deck-opening-fields"></div>
+
+    </div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-gold" onclick="goStep(3)">Next: Screen Conditions →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 3 — SCREEN CONDITIONS
+  ══════════════════════════════════════ -->
+  <div class="panel" id="s3">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">Screen Conditions</div>
+        <div class="card-tag">Step 3 of 4</div>
+      </div>
+      <div class="note-green">Factors B, C, and F are automatically calculated from your data. Answer the simple questions for everything else — no manual numbers needed.</div>
+      <div id="cond-nav"></div>
+      <div id="cond-panels"></div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-gold" onclick="calculate()">Calculate Screening Area →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 4 — RESULTS
+  ══════════════════════════════════════ -->
+  <div class="panel" id="s4">
+    <div id="results"></div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="goStep(3)">← Edit Conditions</button>
+      <button class="btn btn-ghost" onclick="location.reload()">Start New Calculation</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════
+// VSMA FACTOR TABLES (from VSMA Handbook, page 33)
+// ══════════════════════════════════════════════════
+
+const FA = [ // Factor A: Basic Capacity
+  {lbl:'4"',    in:4.000, open:75, stph:7.69},
+  {lbl:'3-1/2"',in:3.500, open:77, stph:7.03},
+  {lbl:'3"',    in:3.000, open:74, stph:6.17},
+  {lbl:'2-3/4"',in:2.750, open:74, stph:5.85},
+  {lbl:'2-1/2"',in:2.500, open:72, stph:5.52},
+  {lbl:'2"',    in:2.000, open:71, stph:4.90},
+  {lbl:'1-3/4"',in:1.750, open:68, stph:4.51},
+  {lbl:'1-1/2"',in:1.500, open:69, stph:4.20},
+  {lbl:'1-1/4"',in:1.250, open:66, stph:3.89},
+  {lbl:'1"',    in:1.000, open:64, stph:3.56},
+  {lbl:'7/8"',  in:0.875, open:63, stph:3.38},
+  {lbl:'3/4"',  in:0.750, open:61, stph:3.08},
+  {lbl:'5/8"',  in:0.625, open:59, stph:2.82},
+  {lbl:'1/2"',  in:0.500, open:54, stph:2.47},
+  {lbl:'3/8"',  in:0.375, open:51, stph:2.08},
+  {lbl:'1/4"',  in:0.250, open:46, stph:1.60},
+  {lbl:'3/16"', in:0.1875,open:45, stph:1.27},
+  {lbl:'1/8"',  in:0.125, open:40, stph:0.95},
+  {lbl:'3/32"', in:0.09375,open:45,stph:0.76},
+  {lbl:'1/16"', in:0.0625,open:37, stph:0.58},
+  {lbl:'1/32"', in:0.03125,open:41,stph:0.39},
+];
+
+const FB = [[5,1.21],[10,1.13],[15,1.08],[20,1.02],[25,1.00],[30,0.96],[35,0.92],
+  [40,0.88],[45,0.84],[50,0.79],[55,0.75],[60,0.70],[65,0.66],[70,0.62],
+  [75,0.58],[80,0.53],[85,0.50],[90,0.46],[95,0.33]];
+
+const FC = [[0,0.40],[5,0.45],[10,0.50],[15,0.55],[20,0.60],[25,0.70],[30,0.80],
+  [35,0.90],[40,1.00],[45,1.10],[50,1.20],[55,1.30],[60,1.40],[65,1.55],
+  [70,1.70],[75,1.85],[80,2.00],[85,2.20],[90,2.40]];
+
+const FF = [[150,1.50],[125,1.25],[100,1.00],[90,0.90],[80,0.80],
+  [75,0.75],[70,0.70],[60,0.60],[50,0.50],[30,0.30]];
+
+const FJ = [[95,1.00],[90,1.15],[85,1.35],[80,1.50],[75,1.70],[70,1.90]];
+
+// Factor E wet values by opening label
+const FE_WET = {
+  '1/32"':1.00,'1/16"':1.25,'1/8"':2.00,'3/16"':2.50,
+  '1/4"':2.00,'3/8"':1.75,'1/2"':1.40,'3/4"':1.30,'1"':1.25,
+  '1-1/4"':1.25,'1-1/2"':1.25,'1-3/4"':1.25,'2"':1.25
+};
+
+const DECK_NAMES = ['Top Deck','Second Deck','Third Deck'];
+const DECK_DEFAULTS = ['1"','1/2"','1/4"'];
+const OPENINGS = ['4"','3-1/2"','3"','2-3/4"','2-1/2"','2"','1-3/4"','1-1/2"',
+  '1-1/4"','1"','7/8"','3/4"','5/8"','1/2"','3/8"','1/4"','3/16"','1/8"','3/32"'];
+
+// ── STATE ──
+let sieveData = [];
+let numDecks = 1;
+
+// ══════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════
+function toIn(s){
+  if(!s) return null;
+  s = String(s).replace(/"/g,'').replace(/in$/i,'').trim();
+  if(s.startsWith('#')){const n=parseInt(s.slice(1));return n===10?0.0787:n===4?0.187:null;}
+  const parts=s.split('-'); let v=0;
+  parts.forEach(p=>{p=p.trim();if(p.includes('/')){const[a,b]=p.split('/');v+=parseFloat(a)/parseFloat(b);}else{const n=parseFloat(p);if(!isNaN(n))v+=n;}});
+  return v>0?v:null;
+}
+
+function interp(tbl, val){
+  if(val<=tbl[0][0])return tbl[0][1];
+  if(val>=tbl[tbl.length-1][0])return tbl[tbl.length-1][1];
+  for(let i=0;i<tbl.length-1;i++){
+    if(val>=tbl[i][0]&&val<=tbl[i+1][0]){
+      const t=(val-tbl[i][0])/(tbl[i+1][0]-tbl[i][0]);
+      return tbl[i][1]+t*(tbl[i+1][1]-tbl[i][1]);
+    }
+  }
+  return 1;
+}
+
+function pctAt(sizeIn){
+  if(!sizeIn||!sieveData.length)return null;
+  const d=sieveData.filter(r=>r.si!=null).sort((a,b)=>b.si-a.si);
+  if(!d.length)return null;
+  if(sizeIn>=d[0].si)return d[0].pct;
+  if(sizeIn<=d[d.length-1].si)return d[d.length-1].pct;
+  for(let i=0;i<d.length-1;i++){
+    if(sizeIn<=d[i].si&&sizeIn>=d[i+1].si){
+      const t=(d[i].si-sizeIn)/(d[i].si-d[i+1].si);
+      return d[i].pct+t*(d[i+1].pct-d[i].pct);
+    }
+  }
+  return null;
+}
+
+function getA(si){
+  if(!si)return null;
+  const s=[...FA].sort((a,b)=>b.in-a.in);
+  if(si>=s[0].in)return s[0].stph;
+  if(si<=s[s.length-1].in)return s[s.length-1].stph;
+  for(let i=0;i<s.length-1;i++){
+    if(si<=s[i].in&&si>=s[i+1].in){
+      const t=(s[i].in-si)/(s[i].in-s[i+1].in);
+      return s[i].stph+t*(s[i+1].stph-s[i].stph);
+    }
+  }
+  return null;
+}
+
+function getOpenPct(si){
+  if(!si)return null;
+  const s=[...FA].sort((a,b)=>b.in-a.in);
+  if(si>=s[0].in)return s[0].open;
+  if(si<=s[s.length-1].in)return s[s.length-1].open;
+  for(let i=0;i<s.length-1;i++){
+    if(si<=s[i].in&&si>=s[i+1].in){
+      const t=(s[i].in-si)/(s[i].in-s[i+1].in);
+      return s[i].open+t*(s[i+1].open-s[i].open);
+    }
+  }
+  return null;
+}
+
+function syncSieve(){
+  sieveData=[];
+  document.querySelectorAll('#sbody tr').forEach(tr=>{
+    const ins=tr.querySelectorAll('input');
+    const sv=ins[0].value.trim(), pct=parseFloat(ins[1].value);
+    if(sv&&!isNaN(pct)) sieveData.push({sv,pct,si:toIn(sv)});
+  });
+}
+
+function fmt(n,d=2){return isNaN(n)||n==null?'—':Number(n).toFixed(d);}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function goStep(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i+1===n));
+  document.querySelectorAll('.step').forEach((b,i)=>{
+    b.classList.remove('active','done');
+    if(i+1===n)b.classList.add('active');
+    else if(i+1<n)b.classList.add('done');
+  });
+  if(n===2)renderDeckUI();
+  if(n===3){syncSieve();renderConditions();}
+  if(n===4&&!document.getElementById('fD_0')){syncSieve();renderConditions();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════
+// STEP 1 — SIEVE TABLE
+// ══════════════════════════════════════════════════
+function addRow(sv='',pct=''){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input type="text" value="${sv}" placeholder='e.g. 3/4"' onchange="syncSieve()" style="width:108px"></td>
+    <td><input type="number" value="${pct}" placeholder="0–100" min="0" max="100" oninput="syncSieve();refreshStph()"></td>
+    <td class="mono stph-cell">—</td>
+    <td><button class="rm" onclick="this.closest('tr').remove();syncSieve()">×</button></td>`;
+  document.getElementById('sbody').appendChild(tr);
+  syncSieve();
+}
+
+function refreshStph(){
+  const feed=parseFloat(document.getElementById('feedrate')?.value)||0;
+  document.querySelectorAll('.stph-cell').forEach((c,i)=>{
+    const pct=parseFloat(document.querySelectorAll('#sbody tr')[i]?.querySelectorAll('input')[1].value);
+    c.textContent=(feed>0&&!isNaN(pct))?Math.round(feed*pct/100)+' STPH':'—';
+  });
+}
+
+function loadExample(){
+  document.getElementById('sbody').innerHTML='';
+  [['2"',100],['1-1/4"',91],['1"',85],['3/4"',70],['1/2"',60],
+   ['3/8"',45],['1/4"',30],['3/16"',22],['1/8"',15],['#10',6]]
+  .forEach(([s,p])=>addRow(s,p));
+  document.getElementById('feedrate').value=300;
+  document.getElementById('density').value=100;
+  document.getElementById('material').value='Crushed Limestone';
+  document.getElementById('jobname').value='Example Job';
+  numDecks=3;
+  refreshStph();
+  renderDeckUI();
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',['manual','paste','ai'][i]===id));
+  document.querySelectorAll('.tabp').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tp-'+id).classList.add('on');
+}
+
+// ══════════════════════════════════════════════════
+// PASTE
+// ══════════════════════════════════════════════════
+function parsePaste(){
+  const lines=document.getElementById('paste-area').value.trim().split('\n').filter(l=>l.trim());
+  document.getElementById('sbody').innerHTML='';
+  let n=0;
+  lines.forEach(l=>{
+    const p=l.trim().split(/[\t,\s]+/);
+    if(p.length>=2){const pct=parseFloat(p[p.length-1]);if(!isNaN(pct)){addRow(p[0],pct);n++;}}
+  });
+  const m=document.getElementById('paste-msg');
+  m.textContent=n?`✓ Loaded ${n} rows — check Manual Entry tab`:'⚠ Could not parse. Use format: sieve_size   cumulative_%';
+  m.style.color=n?'var(--grn)':'var(--gold)';
+  if(n)switchTab('manual');
+}
+
+// ══════════════════════════════════════════════════
+// AI UPLOAD
+// ══════════════════════════════════════════════════
+async function handleUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const st=document.getElementById('ai-st');
+  st.className='ai-st load';
+  st.innerHTML='<div class="spin"></div> Reading document and extracting sieve data…';
+  try{
+    const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file);});
+    const isPDF=file.type==='application/pdf';
+    const prompt=`Extract the sieve analysis table. Return ONLY a JSON array, no markdown, no explanation:
+[{"sieve":"2\\"","pct":100},{"sieve":"1\\"","pct":85}]
+Rules: "sieve"=opening as string, "pct"=cumulative % passing (0-100), sort largest to smallest.
+If no sieve data found return: {"error":"not found"}`;
+    const content=isPDF
+      ?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},{type:'text',text:prompt}]
+      :[{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:prompt}];
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content}]})});
+    const data=await resp.json();
+    const txt=(data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(txt);
+    if(parsed.error)throw new Error(parsed.error);
+    document.getElementById('sbody').innerHTML='';
+    parsed.forEach(r=>{if(r.sieve&&r.pct!=null)addRow(r.sieve,r.pct);});
+    st.className='ai-st ok';
+    st.innerHTML=`✓ Extracted ${parsed.length} sieve rows. Review in Manual Entry tab before continuing.`;
+    switchTab('manual');
+  }catch(err){
+    st.className='ai-st err';
+    st.innerHTML=`⚠ ${err.message||'Could not read file'} — try Manual Entry instead.`;
+  }
+}
+const uz=document.getElementById('upzone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('over');});
+uz.addEventListener('dragleave',()=>uz.classList.remove('over'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('over');document.getElementById('finput').files=e.dataTransfer.files;handleUpload({target:{files:e.dataTransfer.files}});});
+
+// ══════════════════════════════════════════════════
+// STEP 2 — DECK UI
+// ══════════════════════════════════════════════════
+function renderDeckUI(){
+  const pillsEl=document.getElementById('deck-pills');
+  const fieldsEl=document.getElementById('deck-opening-fields');
+
+  // Save current opening values
+  const prevVals=[];
+  for(let d=0;d<3;d++){const el=document.getElementById(`dop_${d}`);prevVals.push(el?el.value:'');}
+
+  // Pills
+  let pillsHtml='';
+  for(let d=0;d<numDecks;d++){
+    pillsHtml+=`<div class="deck-pill active" id="dpill_${d}">
+      ${DECK_NAMES[d]}
+      ${d>0?`<button class="pill-rm" onclick="removeDeck(${d})" title="Remove">×</button>`:''}
+    </div>`;
+  }
+  if(numDecks<3){
+    pillsHtml+=`<button class="add-deck-btn" onclick="addDeck()">+ Add Deck</button>`;
+  }
+  pillsEl.innerHTML=pillsHtml;
+
+  // Opening selects
+  let fieldsHtml=`<div class="${numDecks===1?'':'g'+Math.min(numDecks,3)}">`;
+  for(let d=0;d<numDecks;d++){
+    const prev=prevVals[d]||DECK_DEFAULTS[d]||'1"';
+    const opts=OPENINGS.map(o=>`<option value="${o}"${o===prev?' selected':''}>${o}</option>`).join('');
+    fieldsHtml+=`<div class="fg">
+      <label>${DECK_NAMES[d]} — Separation Opening</label>
+      <select id="dop_${d}" onchange="updateOpeningHint(${d})">${opts}</select>
+      <div class="fh" id="dop_hint_${d}"></div>
+    </div>`;
+  }
+  fieldsHtml+='</div>';
+  fieldsEl.innerHTML=fieldsHtml;
+
+  for(let d=0;d<numDecks;d++) updateOpeningHint(d);
+}
+
+function addDeck(){if(numDecks<3){numDecks++;renderDeckUI();}}
+function removeDeck(d){
+  // Shift values down
+  for(let i=d;i<numDecks-1;i++){
+    const cur=document.getElementById(`dop_${i}`);
+    const nxt=document.getElementById(`dop_${i+1}`);
+    if(cur&&nxt)cur.value=nxt.value;
+  }
+  numDecks--;
+  renderDeckUI();
+}
+
+function updateOpeningHint(d){
+  syncSieve();
+  const sel=document.getElementById(`dop_${d}`);
+  const hint=document.getElementById(`dop_hint_${d}`);
+  if(!sel||!hint)return;
+  const si=toIn(sel.value);
+  const feed=parseFloat(document.getElementById('feedrate')?.value)||0;
+  const pct=pctAt(si);
+  if(pct!=null&&feed>0){
+    hint.innerHTML=`From sieve analysis: <strong style="color:var(--grn)">${pct.toFixed(1)}%</strong> passing → <strong style="color:var(--text)">${Math.round(feed*pct/100)} STPH</strong> undersize`;
+  } else if(pct!=null){
+    hint.innerHTML=`From sieve analysis: <strong style="color:var(--grn)">${pct.toFixed(1)}%</strong> passing`;
+  } else {
+    hint.textContent='Enter sieve data in Step 1 to auto-calculate';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// STEP 3 — CONDITIONS
+// ══════════════════════════════════════════════════
+function renderConditions(){
+  const navEl=document.getElementById('cond-nav');
+  const panelsEl=document.getElementById('cond-panels');
+  const density=parseFloat(document.getElementById('density').value)||100;
+  const feed=parseFloat(document.getElementById('feedrate').value)||0;
+
+  // Deck tabs nav (only if >1 deck)
+  navEl.innerHTML = numDecks>1
+    ? `<div class="dtabs">${Array.from({length:numDecks},(_,d)=>`<button class="dtab${d===0?' on':''}" id="dtab_${d}" onclick="switchCondDeck(${d})">${DECK_NAMES[d]}</button>`).join('')}</div>`
+    : '';
+
+  // Build panels
+  panelsEl.innerHTML = Array.from({length:numDecks},(_,d)=>{
+    const opening = document.getElementById(`dop_${d}`)?.value || DECK_DEFAULTS[d];
+    const si = toIn(opening);
+    const uPct = pctAt(si);
+    const overPct = uPct!=null ? 100-uPct : null;
+    const halfPct = pctAt(si ? si/2 : null);
+    const autoA = getA(si);
+    const autoB = overPct!=null ? interp(FB, overPct) : null;
+    const autoC = halfPct!=null ? interp(FC, halfPct) : null;
+    const autoF = interp(FF, density);
+    const factorD = [1.00,0.90,0.80][d];
+    const uStph = (uPct!=null&&feed) ? Math.round(feed*uPct/100) : null;
+    const wetE = FE_WET[opening] || 1.40;
+    const chartOpen = getOpenPct(si);
+
+    return `<div class="dpanel${d===0?' on':''}" id="dpanel_${d}">
+
+      <!-- STAT BAR -->
+      <div class="stat-bar">
+        <div class="stat"><div class="stat-l">Opening</div><div class="stat-v">${opening}</div></div>
+        <div class="stat"><div class="stat-l">Feed to Deck (U)</div><div class="stat-v">${uStph!=null?uStph+' STPH':'— (enter feed rate)'}</div></div>
+        <div class="stat"><div class="stat-l">% Oversize</div><div class="stat-v">${overPct!=null?Math.round(overPct)+'%':'—'}</div></div>
+        <div class="stat"><div class="stat-l">% Halfsize</div><div class="stat-v">${halfPct!=null?Math.round(halfPct)+'%':'—'}</div></div>
+        <div class="stat"><div class="stat-l">Factor A</div><div class="stat-v">${autoA?autoA.toFixed(2):'—'}</div></div>
+      </div>
+
+      <!-- AUTO FACTORS -->
+      <div class="fsec-title">Auto-Calculated from Your Data</div>
+
+      <div class="frow">
+        <div><div class="fletter">B</div><div class="fname">Oversize</div><div class="fdesc">% of feed larger than the deck opening</div></div>
+        <div>
+          ${autoB!=null
+            ?`<div style="font-size:13px;color:var(--text2);">${Math.round(overPct)}% of feed is oversize on this deck</div><div class="auto-tag">✓ Auto from sieve data</div>`
+            :`<div style="font-size:13px;color:var(--text3);">Needs sieve data + deck opening</div><div class="warn-tag">⚠ Missing data</div>`}
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_B_${d}">${autoB!=null?autoB.toFixed(3):'—'}</div></div>
+      </div>
+      <input type="hidden" id="fB_${d}" value="${autoB!=null?autoB.toFixed(5):''}">
+
+      <div class="frow">
+        <div><div class="fletter">C</div><div class="fname">Halfsize</div><div class="fdesc">% of feed smaller than half the deck opening</div></div>
+        <div>
+          ${autoC!=null
+            ?`<div style="font-size:13px;color:var(--text2);">${Math.round(halfPct)}% of feed is halfsize on this deck</div><div class="auto-tag">✓ Auto from sieve data</div>`
+            :`<div style="font-size:13px;color:var(--text3);">Needs sieve data + deck opening</div><div class="warn-tag">⚠ Missing data</div>`}
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_C_${d}">${autoC!=null?autoC.toFixed(3):'—'}</div></div>
+      </div>
+      <input type="hidden" id="fC_${d}" value="${autoC!=null?autoC.toFixed(5):''}">
+
+      <div class="frow">
+        <div><div class="fletter">F</div><div class="fname">Material Weight</div><div class="fdesc">Bulk density of the material</div></div>
+        <div>
+          <div style="font-size:13px;color:var(--text2);">${density} lbs/ft³ ÷ 100 = ${autoF.toFixed(3)}</div>
+          <div class="auto-tag">✓ Calculated from bulk density</div>
+        </div>
+        <div style="text-align:right"><div class="fval">${autoF.toFixed(3)}</div></div>
+      </div>
+      <input type="hidden" id="fF_${d}" value="${autoF.toFixed(5)}">
+
+      <!-- SIMPLE SELECTORS -->
+      <div class="fsec-title">Select Your Conditions</div>
+
+      <!-- D — Deck Location -->
+      <div class="frow">
+        <div><div class="fletter">D</div><div class="fname">Deck Position</div><div class="fdesc">Which position is this deck in the screen?</div></div>
+        <div>
+          <div class="tg">
+            <button class="tgo${d===0?' on':''}" onclick="setTG('D',${d},1.00,this)">Top Deck</button>
+            <button class="tgo${d===1?' on':''}" onclick="setTG('D',${d},0.90,this)">2nd Deck</button>
+            <button class="tgo${d===2?' on':''}" onclick="setTG('D',${d},0.80,this)">3rd Deck</button>
+          </div>
+          <div class="sub-note">Top=1.00 · 2nd=0.90 · 3rd=0.80 &nbsp;(VSMA handbook)</div>
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_D_${d}">${factorD.toFixed(2)}</div></div>
+      </div>
+      <input type="hidden" id="fD_${d}" value="${factorD}">
+
+      <!-- E — Wet / Dry -->
+      <div class="frow">
+        <div><div class="fletter">E</div><div class="fname">Wet or Dry?</div><div class="fdesc">Is water sprayed on material during screening?</div></div>
+        <div>
+          <div class="tg">
+            <button class="tgo on" onclick="setWetDry(${d},'dry',this)">🔵 Dry</button>
+            <button class="tgo" onclick="setWetDry(${d},'wet',this)">💧 Wet</button>
+          </div>
+          <div class="sub-note" id="wet_note_${d}">No water spray — Factor E = 1.00</div>
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_E_${d}">1.00</div></div>
+      </div>
+      <input type="hidden" id="fE_${d}" value="1.00">
+      <input type="hidden" id="wetE_${d}" value="${wetE}">
+
+      <!-- G — Screen Cloth Open Area -->
+      <div class="frow">
+        <div><div class="fletter">G</div><div class="fname">Screen Cloth</div><div class="fdesc">Open area vs. VSMA standard chart value</div></div>
+        <div>
+          <div class="tg">
+            <button class="tgo on" onclick="setStdG(${d},this)">Standard cloth</button>
+            <button class="tgo" onclick="setCustomG(${d},this)">Custom open area</button>
+          </div>
+          <div id="g_custom_${d}" style="display:none;margin-top:10px;">
+            <div class="g2" style="gap:10px;">
+              <div>
+                <label style="font-size:10px;">Actual % open area of cloth</label>
+                <input type="number" id="g_actual_${d}" placeholder="e.g. 40" min="1" max="99" oninput="calcG(${d})">
+              </div>
+              <div>
+                <label style="font-size:10px;">Chart % open area for ${opening}</label>
+                <input type="number" id="g_chart_${d}" value="${chartOpen?chartOpen.toFixed(0):''}" placeholder="${chartOpen?chartOpen.toFixed(0):'see table'}" min="1" max="99" oninput="calcG(${d})">
+              </div>
+            </div>
+            <div class="sub-note">Factor G = actual ÷ chart &nbsp;|&nbsp; VSMA chart value for ${opening}: ${chartOpen?chartOpen.toFixed(0)+'%':'—'}</div>
+          </div>
+          <div class="sub-note" id="g_note_${d}">Using standard VSMA chart open area for ${opening} — Factor G = 1.00</div>
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_G_${d}">1.00</div></div>
+      </div>
+      <input type="hidden" id="fG_${d}" value="1.00">
+
+      <!-- H — Opening Shape -->
+      <div class="frow">
+        <div><div class="fletter">H</div><div class="fname">Opening Shape</div><div class="fdesc">Shape of the screen cloth openings</div></div>
+        <div>
+          <div class="tg">
+            <button class="tgo on" onclick="setTG('H',${d},1.00,this)">Square</button>
+            <button class="tgo" onclick="setTG('H',${d},1.15,this)">Short Slot</button>
+            <button class="tgo" onclick="setTG('H',${d},1.20,this)">Long Slot</button>
+          </div>
+          <div class="sub-note">Square=1.00 · Short Slot (3–4× width)=1.15 · Long Slot (>4×)=1.20</div>
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_H_${d}">1.00</div></div>
+      </div>
+      <input type="hidden" id="fH_${d}" value="1.00">
+
+      <!-- J — Efficiency -->
+      <div class="frow">
+        <div><div class="fletter">J</div><div class="fname">Efficiency</div><div class="fdesc">Desired screening efficiency. 95% is VSMA standard.</div></div>
+        <div>
+          <div class="sl-wrap">
+            <input type="range" id="eff_${d}" min="70" max="95" step="5" value="95" oninput="setEff(${d})">
+            <span class="sl-val" id="eff_lbl_${d}">95%</span>
+          </div>
+          <div class="sub-note" id="eff_note_${d}">Standard efficiency — Factor J = 1.00</div>
+        </div>
+        <div style="text-align:right"><div class="fval" id="disp_J_${d}">1.00</div></div>
+      </div>
+      <input type="hidden" id="fJ_${d}" value="1.00">
+
+      <!-- Hidden A and U -->
+      <input type="hidden" id="fA_${d}" value="${autoA||''}">
+      <input type="hidden" id="fU_${d}" value="${uStph!=null?uStph:''}">
+
+    </div>`;
+  }).join('');
+}
+
+function switchCondDeck(d){
+  document.querySelectorAll('.dpanel').forEach((p,i)=>p.classList.toggle('on',i===d));
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===d));
+}
+
+// ── Factor controls ──
+function setTG(f,d,val,btn){
+  btn.closest('.tg').querySelectorAll('.tgo').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(`f${f}_${d}`).value=val;
+  document.getElementById(`disp_${f}_${d}`).textContent=val.toFixed(2);
+}
+
+function setWetDry(d,mode,btn){
+  btn.closest('.tg').querySelectorAll('.tgo').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const wetE=parseFloat(document.getElementById(`wetE_${d}`).value)||1.40;
+  const val=mode==='wet'?wetE:1.00;
+  document.getElementById(`fE_${d}`).value=val;
+  document.getElementById(`disp_E_${d}`).textContent=val.toFixed(2);
+  document.getElementById(`wet_note_${d}`).textContent=mode==='wet'
+    ?`Water spray on — Factor E = ${val.toFixed(2)} for this opening size`
+    :'No water spray — Factor E = 1.00';
+}
+
+function setStdG(d,btn){
+  btn.closest('.tg').querySelectorAll('.tgo').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(`g_custom_${d}`).style.display='none';
+  document.getElementById(`fG_${d}`).value='1.00';
+  document.getElementById(`disp_G_${d}`).textContent='1.00';
+}
+
+function setCustomG(d,btn){
+  btn.closest('.tg').querySelectorAll('.tgo').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(`g_custom_${d}`).style.display='block';
+  calcG(d);
+}
+
+function calcG(d){
+  const a=parseFloat(document.getElementById(`g_actual_${d}`)?.value);
+  const c=parseFloat(document.getElementById(`g_chart_${d}`)?.value);
+  if(!isNaN(a)&&!isNaN(c)&&c>0){
+    const g=a/c;
+    document.getElementById(`fG_${d}`).value=g.toFixed(5);
+    document.getElementById(`disp_G_${d}`).textContent=g.toFixed(3);
+  }
+}
+
+function setEff(d){
+  const eff=parseInt(document.getElementById(`eff_${d}`).value);
+  document.getElementById(`eff_lbl_${d}`).textContent=eff+'%';
+  const j=interp(FJ,eff);
+  document.getElementById(`fJ_${d}`).value=j.toFixed(5);
+  document.getElementById(`disp_J_${d}`).textContent=j.toFixed(2);
+  document.getElementById(`eff_note_${d}`).textContent=eff===95
+    ?'Standard efficiency — Factor J = 1.00'
+    :`${eff}% efficiency — Factor J = ${j.toFixed(2)} (increases required area)`;
+}
+
+// ══════════════════════════════════════════════════
+// CALCULATE
+// ══════════════════════════════════════════════════
+function calculate(){
+  syncSieve();
+  const feed=parseFloat(document.getElementById('feedrate').value)||0;
+  const density=parseFloat(document.getElementById('density').value)||100;
+  const material=document.getElementById('material').value||'Material';
+  const jobname=document.getElementById('jobname').value;
+  const warnings=[];
+  const decks=[];
+
+  if(feed<=0){
+    document.getElementById('results').innerHTML=`<div class="warn-box">⚠ Please enter a feed rate (STPH) in Step 2 before calculating.</div>`;
+    goStep(4);return;
+  }
+  if(!sieveData.length){
+    document.getElementById('results').innerHTML=`<div class="warn-box">⚠ Please enter sieve analysis data in Step 1 before calculating.</div>`;
+    goStep(4);return;
+  }
+
+  for(let d=0;d<numDecks;d++){
+    const opening=document.getElementById(`dop_${d}`)?.value||'';
+    const si=toIn(opening);
+
+    // Recompute all auto factors live at calculation time
+    const uPctLive=pctAt(si);
+    const overPctLive=uPctLive!=null?100-uPctLive:null;
+    const halfPctLive=pctAt(si?si/2:null);
+    const Alive=getA(si);
+    const Blive=overPctLive!=null?interp(FB,overPctLive):null;
+    const Clive=halfPctLive!=null?interp(FC,halfPctLive):null;
+    const Flive=interp(FF,density);
+    const Ulive=uPctLive!=null?feed*uPctLive/100:null;
+
+    const A=Alive;
+    const B=Blive;
+    const C=Clive;
+    const D=parseFloat(document.getElementById(`fD_${d}`)?.value)||[1.00,0.90,0.80][d];
+    const E=parseFloat(document.getElementById(`fE_${d}`)?.value)||1.00;
+    const F=Flive;
+    const G=parseFloat(document.getElementById(`fG_${d}`)?.value)||1.00;
+    const H=parseFloat(document.getElementById(`fH_${d}`)?.value)||1.00;
+    const J=parseFloat(document.getElementById(`fJ_${d}`)?.value)||1.00;
+    const U=Ulive;
+
+    if(!A||A<=0){warnings.push(`${DECK_NAMES[d]}: Factor A could not be determined — check deck opening (${opening}).`);continue;}
+    if(B==null||isNaN(B)){warnings.push(`${DECK_NAMES[d]}: Factor B missing — sieve data doesn't cover the ${opening} opening range.`);continue;}
+    if(C==null||isNaN(C)){warnings.push(`${DECK_NAMES[d]}: Factor C missing — sieve data doesn't cover half the ${opening} opening.`);continue;}
+    if(!U||U<=0){warnings.push(`${DECK_NAMES[d]}: Undersize STPH is zero — check feed rate and sieve data covers ${opening}.`);continue;}
+
+    const denom=A*B*C*D*E*F*G*H*J;
+    const area=denom>0?U/denom:null;
+    const uPct=pctAt(si);
+    const overPct=uPct!=null?100-uPct:null;
+    const halfPct=pctAt(si?si/2:null);
+    // Oversize STPH for bed depth
+    const overStph=overPct!=null?Math.round(feed*overPct/100):null;
+
+    decks.push({d,name:DECK_NAMES[d],opening,si,U,A,B,C,D,E,F,G,H,J,denom,area,uPct,overPct,halfPct,overStph,density});
+  }
+
+  const maxArea=decks.reduce((mx,r)=>Math.max(mx,r.area||0),0);
+
+  // ── BUILD RESULTS HTML ──
+  let html='';
+
+  // Hero card
+  html+=`<div class="res-hero">
+    <div class="res-top">
+      <div>
+        ${jobname?`<div style="font-size:12px;color:var(--text3);margin-bottom:6px;font-family:'DM Mono',monospace;">${jobname}</div>`:''}
+        <div class="res-hl">Required Screening Area — Governing Deck</div>
+        <div class="res-big">${maxArea>0?Math.ceil(maxArea):'—'}<span class="res-unit">sq. ft.</span></div>
+        <div class="res-meta">${material} &nbsp;·&nbsp; ${feed} STPH total feed &nbsp;·&nbsp; ${numDecks} Deck${numDecks>1?'s':''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">The largest individual deck area governs screen size selection</div>
+      </div>
+      <div class="res-formula">
+        Area = U ÷ (A×B×C×D×E×F×G×H×J)<br>
+        <span style="color:var(--text3);">⚠ Use as guide only — consult manufacturer</span>
+      </div>
+    </div>
+  </div>`;
+
+  // Deck summary row
+  if(decks.length>1){
+    html+=`<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">`;
+    decks.forEach(r=>{
+      const gov=Math.abs((r.area||0)-maxArea)<0.01;
+      html+=`<div style="flex:1;min-width:160px;background:var(--surf2);border:1px solid ${gov?'rgba(232,160,32,.4)':'var(--brd)'};border-radius:var(--r);padding:13px 16px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">${r.name} · ${r.opening}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:${gov?'var(--gold)':'var(--text)'};">${r.area?Math.ceil(r.area)+' ft²':'—'}</div>
+        ${gov?'<div class="gov" style="margin-top:5px;">Governing</div>':''}
+      </div>`;
+    });
+    html+='</div>';
+  }
+
+  // Per-deck expandable cards
+  html+=`<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px;">Deck Details — Click to Expand</div>`;
+
+  decks.forEach((r,idx)=>{
+    const gov=Math.abs((r.area||0)-maxArea)<0.01;
+    const openByDefault=gov||numDecks===1;
+    html+=`<div class="deck-res">
+      <div class="deck-res-hdr${openByDefault?' open':''}" onclick="this.classList.toggle('open')">
+        <div class="deck-res-left">
+          <div>
+            <div class="deck-res-name">${r.name} ${gov?'<span class="gov">Governing</span>':''}</div>
+            <div class="deck-res-opening">${r.opening} opening &nbsp;·&nbsp; ${Math.round(r.U)} STPH feed &nbsp;·&nbsp; ${r.overPct!=null?Math.round(r.overPct)+'% oversize':'—'}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="deck-res-area">${r.area?Math.ceil(r.area)+' sq. ft.':'—'}</div>
+          <span class="deck-res-chevron">▼</span>
+        </div>
+      </div>
+      <div class="deck-res-body">
+        <div class="fml" style="margin-top:14px;">
+          Area&nbsp;=&nbsp;<span class="n">${Math.round(r.U)}</span>&nbsp;÷&nbsp;(<span class="n">${fmt(r.A)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.B,3)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.C,3)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.D)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.E)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.F,3)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.G)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.H)}</span>&nbsp;×&nbsp;<span class="n">${fmt(r.J)}</span>)<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;<span class="n">${Math.round(r.U)}</span>&nbsp;÷&nbsp;<span class="n">${fmt(r.denom,4)}</span>&nbsp;=&nbsp;<span class="ans">${r.area?r.area.toFixed(1)+' sq. ft.':'—'}</span>
+        </div>
+        <table class="bktbl">
+          <thead><tr><th>Factor</th><th>What it represents</th><th>How determined</th><th class="rv">Value</th></tr></thead>
+          <tbody>
+            <tr><td><strong>U</strong> — Undersize STPH</td><td class="src">${r.uPct!=null?r.uPct.toFixed(1)+'% of total feed passes '+r.opening:''}</td><td class="src">Sieve analysis</td><td class="rv">${Math.round(r.U)} STPH</td></tr>
+            <tr><td><strong>A</strong> — Basic Capacity</td><td class="src">STPH/ft² at standard conditions</td><td class="src">VSMA Factor A table</td><td class="rv">${fmt(r.A)}</td></tr>
+            <tr><td><strong>B</strong> — Oversize</td><td class="src">${r.overPct!=null?Math.round(r.overPct)+'% of feed is oversize':''}</td><td class="src">Sieve analysis</td><td class="rv">${fmt(r.B,3)}</td></tr>
+            <tr><td><strong>C</strong> — Halfsize</td><td class="src">${r.halfPct!=null?Math.round(r.halfPct)+'% of feed is halfsize':''}</td><td class="src">Sieve analysis</td><td class="rv">${fmt(r.C,3)}</td></tr>
+            <tr><td><strong>D</strong> — Deck Location</td><td class="src">${r.name}</td><td class="src">Selected</td><td class="rv">${fmt(r.D)}</td></tr>
+            <tr><td><strong>E</strong> — Wet / Dry</td><td class="src">${r.E===1||r.E===1.00?'Dry screening':'Wet screening'}</td><td class="src">Selected</td><td class="rv">${fmt(r.E)}</td></tr>
+            <tr><td><strong>F</strong> — Material Weight</td><td class="src">${r.density} lbs/ft³</td><td class="src">Bulk density ÷ 100</td><td class="rv">${fmt(r.F,3)}</td></tr>
+            <tr><td><strong>G</strong> — Open Area</td><td class="src">Screen cloth open area ratio</td><td class="src">Selected</td><td class="rv">${fmt(r.G)}</td></tr>
+            <tr><td><strong>H</strong> — Opening Shape</td><td class="src">${r.H===1?'Square':r.H>=1.19?'Long Slot':'Short Slot'}</td><td class="src">Selected</td><td class="rv">${fmt(r.H)}</td></tr>
+            <tr><td><strong>J</strong> — Efficiency</td><td class="src">${r.J<=1.001?'95% (standard)':Math.round(95/r.J)+'% efficiency'}</td><td class="src">Selected</td><td class="rv">${fmt(r.J)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  // Bed Depth section
+  if(decks.length){
+    html+=`<div class="bd-section">
+      <div class="bd-title">Bed Depth Reference &nbsp;<span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;font-family:'Barlow',sans-serif;">DBD = (Oversize STPH × 20) ÷ (5 × Travel Rate × Screen Width)</span></div>
+      <div class="bd-grid">`;
+    decks.forEach(r=>{
+      html+=`<div class="bd-card">
+        <div class="bd-label">${r.name} — ${r.opening}</div>
+        <div class="bd-val">${r.overStph!=null?r.overStph+' STPH oversize':'—'}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;">DBD varies by screen width selected</div>
+      </div>`;
+    });
+    html+=`</div>
+      <div class="bd-note">
+        To verify bed depth: once screen width is determined from the required area, apply DBD formula. Rule of thumb per VSMA: bed depth at discharge end should not exceed 4× the opening for 100 lbs/ft³ material, or 3× for 50 lbs/ft³.
+      </div>
+    </div>`;
+  }
+
+  if(warnings.length){
+    html+=`<div class="card" style="border-color:rgba(224,85,85,.3);margin-top:14px;">
+      <div class="card-hdr"><div class="card-title" style="color:var(--red);">⚠ Warnings</div></div>
+      ${warnings.map(w=>`<div style="font-size:13px;color:var(--text2);padding:4px 0;">• ${w}</div>`).join('')}
+    </div>`;
+  }
+
+  document.getElementById('results').innerHTML=html;
+  goStep(4);
+}
+
+// ══════════════════════════════════════════════════
+// INIT — pre-filled example
+// ══════════════════════════════════════════════════
+(function init(){
+  // Load example sieve data
+  [['2"',100],['1-1/4"',91],['1"',85],['3/4"',70],['1/2"',60],
+   ['3/8"',45],['1/4"',30],['3/16"',22],['1/8"',15],['#10',6]]
+  .forEach(([s,p])=>addRow(s,p));
+  document.getElementById('feedrate').value=300;
+  document.getElementById('density').value=100;
+  document.getElementById('material').value='Crushed Limestone';
+  document.getElementById('jobname').value='Example Job';
+  numDecks=1;
+  refreshStph();
+  renderDeckUI();
+})();
+</script>
+</body>
+</html>
